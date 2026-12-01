@@ -28,6 +28,7 @@ void main() {
 
     expect(find.text('Luis'), findsOneWidget);
     expect(find.textContaining('Aún no hay resumen'), findsOneWidget);
-    expect(find.text('Generado por IA'), findsOneWidget);
+    // Sin resumen no se rotula como generado por IA.
+    expect(find.text('Generado por IA'), findsNothing);
   });
 }
