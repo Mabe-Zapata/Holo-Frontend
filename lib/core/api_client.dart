@@ -78,8 +78,10 @@ class _ApiHttp implements ApiClient {
     if (respuesta.statusCode >= 200 && respuesta.statusCode < 300) {
       return datos;
     }
-    final detalle = datos is Map && datos['detail'] != null
-        ? datos['detail'].toString()
+    // Formato único del backend (BE-14): {"error": {"codigo": ..., "mensaje": ...}}.
+    final error = datos is Map ? datos['error'] : null;
+    final detalle = error is Map && error['mensaje'] != null
+        ? error['mensaje'].toString()
         : 'Error inesperado';
     throw ApiException(respuesta.statusCode, detalle);
   }
