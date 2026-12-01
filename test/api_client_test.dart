@@ -23,11 +23,33 @@ void main() {
     expect(salud['version'], Config.usarSimulacion ? '0.1.0' : 'http');
   });
 
+  test('un error sin formato conocido usa un mensaje genérico', () async {
+    final transporte = MockClient(
+      (_) async => http.Response('{"detail":"formato antiguo"}', 500),
+    );
+    addTearDown(transporte.close);
+    final api = ApiClient(usuarioId: 'ana', cliente: transporte);
+
+    await expectLater(
+      api.get('/salud'),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.mensaje,
+          'mensaje',
+          'Error inesperado',
+        ),
+      ),
+    );
+  });
+
   test('el modo HTTP conserva el cuerpo y el detalle de error', () async {
     final transporte = MockClient((peticion) async {
       expect(peticion.method, 'POST');
       expect(jsonDecode(peticion.body), {'texto': 'Hola'});
-      return http.Response('{"detail":"Falta el consentimiento"}', 403);
+      return http.Response(
+        '{"error":{"codigo":"prohibido","mensaje":"Falta el consentimiento"}}',
+        403,
+      );
     });
     addTearDown(transporte.close);
     final api = ApiClient(usuarioId: 'ana', cliente: transporte);
